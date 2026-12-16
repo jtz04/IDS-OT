@@ -1,0 +1,117 @@
+networks:
+  tcc-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.25.0.0/16
+
+services:
+
+  # ==========================================================
+  # MQTT BROKER
+  # ==========================================================
+  mqtt-broker:
+    image: eclipse-mosquitto:latest
+    container_name: tcc-mqtt
+    restart: always
+
+    ports:
+      - "1883:1883"
+
+    volumes:
+      - ./mosquitto/config/mosquitto.conf:/mosquitto/config/mosquitto.conf
+
+    networks:
+      tcc-net:
+        ipv4_address: 172.25.0.2
+
+  # ==========================================================
+  # Emulador de Sensores IoT
+  # ==========================================================
+  sensor-emulator:
+    build:
+      context: ./sensor
+      dockerfile: Dockerfile
+
+    container_name: tcc-sensor
+    restart: unless-stopped
+
+    environment:
+      - PYTHONUNBUFFERED=1
+      - BROKER_IP=mqtt-broker
+      - BROKER_PORT=1883
+
+    networks:
+      tcc-net:
+        ipv4_address: 172.25.0.5
+
+    depends_on:
+      - mqtt-broker
+
+  # ==========================================================
+  # OPENPLC
+  # ==========================================================
+  openplc:
+    build:
+      context: https://github.com/thiagoralves/OpenPLC_v3.git#master
+      dockerfile: Dockerfile
+
+    container_name: tcc-openplc
+    restart: always
+
+    ports:
+      - "8080:8080"
+      - "502:502"
+
+    networks:
+      tcc-net:
+        ipv4_address: 172.25.0.3
+
+
+  # ==========================================================
+  # FUXA
+  # ==========================================================
+  fuxa:
+    image: frangoteam/fuxa:latest
+    container_name: tcc-fuxa
+    restart: always
+
+    ports:
+      - "1881:1881"
+
+    networks:
+      tcc-net:
+        ipv4_address: 172.25.0.4
+
+
+  # ==========================================================
+  # OT SNIFFER / IDS
+  # ==========================================================
+  sensor-ids:
+    build:
+      context: ./core_ids
+      dockerfile: Dockerfile
+
+    container_name: tcc-ids
+    restart: unless-stopped
+
+    network_mode: "service:fuxa"
+
+    cap_add:
+      - NET_ADMIN
+      - NET_RAW
+
+    environment:
+      - PYTHONUNBUFFERED=1
+
+    volumes:
+      - ./core_ids:/app
+
+    working_dir: /app
+
+    depends_on:
+      - fuxa
+      - openplc
+      - mqtt-broker
+
+    command: tail -f /dev/null

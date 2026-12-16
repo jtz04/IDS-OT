@@ -1,1 +1,0 @@
-Pasta para salvar os arquivos .pkl do Scikit-Learn.
