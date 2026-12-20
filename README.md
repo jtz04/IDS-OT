@@ -3,26 +3,26 @@ This project implements a Intrusion Detection System for Industrial Control Syst
 
 # IDS Leve para Redes OT/IoT
 
-Detecção de anomalias em tráfego multiprotocolo (por enquanto Modbus/TCP e MQTT) usando 
-aprendizado de máquina. Desenvolvido como projeto de extensão 
-e base para TCC.
+Anomaly detection in multi-protocol traffic (currently Modbus/TCP and MQTT) using machine learning. Developed as an extension project an 
+degree thesis.
 
-## O que é esse projeto
-[Explicar o problema]
+## About
+[ ]
 
-## Arquitetura
+## Architecture
 [Diagrama simples de como os módulos se conectam]
 
-## Como rodar o ambiente de simulação
+## How to run the simulation environment
 [Link para simulacao/README.md]
 
-## Como rodar o IDS
+## How to run the IDS
 [Vai ser preenchido conforme o projeto avança]
 
-## Time
-- Leonardo — administração de documentos e desenvolvimento do ambiente virtual
-- João Pedro — desenvolvimento do ambiente virtual + código, segurança e ML
-- Jafar — desenvolvimento, segurança e ML
+## Team
+- Leonardo Davi — Document management and environment development
+- João Pedro Tozzo — Development of the virtual environment + code, security, and ML
+- Jafar Mourad — Development, security, and ML
+- José William - Thesis Supervisor/Capstone Advisor
 
-## Status atual
-Em desenvolvimento
+## Current status
+Under development
